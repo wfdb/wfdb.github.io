@@ -34,7 +34,7 @@ savepath;
 Dependencies:
 
 - Java (for system calls and web access)
-- WFDB Software Package (C library) installed locally (optional but recommended for full functionality)
+- WFDB C installed locally (optional but recommended for full functionality)
 
 ---
 

@@ -7,70 +7,70 @@ nav_order: 3
 
 # WFDB Signal Data Files
 
-WFDB signal files contain the raw waveform data for one or more signals.  Each file is typically in a binary format optimized for efficient storage and processing.
+WFDB signal files contain the samples of one or more signals, usually in a compact binary format. The record's **header file** (`.hea`) names the signal file of each signal, and gives its format.
 
-Signal files are referenced in the corresponding **header file** (`.hea`), which specifies the format used for each signal.
+The formal definition is [Signal Files](https://github.com/wfdb/wfdb-spec/blob/main/spec/encodings/signal-files.md) in the WFDB specification.
 
 ---
 
-## Overview of Formats
+## Formats
 
-WFDB supports multiple signal encoding formats. These differ in how sample amplitudes are stored, and whether data is compressed or packed.
-
-The key formats include:
+Each signal is stored in one of these formats. Samples are signed integers unless stated otherwise.
 
 | Format | Description |
 |:-------|:------------|
-| 8 | First differences stored as signed 8-bit integers. |
-| 16 | 16-bit two’s complement integers (little-endian). |
-| 24 | 24-bit two’s complement integers (little-endian). |
-| 32 | 32-bit two’s complement integers (little-endian). |
-| 61 | 16-bit two’s complement integers (big-endian). |
+| 0 | No signal file: every sample is missing. Used for the layout segment of a variable-layout record. |
+| 8 | First differences, as signed 8-bit integers. The header gives the initial value. |
+| 16 | 16-bit integers, little-endian. |
+| 24 | 24-bit integers, little-endian. |
+| 32 | 32-bit integers, little-endian. |
+| 61 | 16-bit integers, big-endian. |
 | 80 | 8-bit offset binary (unsigned 8-bit, subtract 128 to recover). |
 | 160 | 16-bit offset binary (unsigned 16-bit, subtract 32,768 to recover). |
-| 212 | Packed 12-bit two’s complement samples (compact format, common in PhysioBank). |
-| 310 | Packed 10-bit two’s complement samples (legacy format). |
-| 311 | Alternative packed 10-bit samples (different packing from 310). |
-| 508, 516, 524 | Signals compressed with FLAC (8, 16, or 24 bits per sample). |
+| 212 | 12-bit samples, two in 3 bytes. Common in PhysioNet databases. |
+| 310 | 10-bit samples, three in 4 bytes. |
+| 311 | 10-bit samples, three in 4 bytes, packed differently from 310. |
+| 508, 516, 524 | FLAC compressed, with 8, 16, or 24 bits per sample. |
 
 ---
 
 ## Commonly Used Formats
 
-- **Format 16** is a simple, widely supported format: each sample is stored as a 16-bit signed integer, little-endian.
-- **Format 212** is highly space-efficient: two 12-bit samples are packed into three bytes. Many PhysioNet records use this format.
-- **Formats 508/516/524** use **FLAC compression**, providing lossless compression for signals (with some restrictions).
+- **Format 16** is simple and widely supported: each sample is a 16-bit integer, little-endian.
+- **Format 212** is compact: two 12-bit samples are packed into three bytes. Many PhysioNet records use it.
+- **Formats 508, 516 and 524** use lossless [FLAC](https://xiph.org/flac/) compression, in which each signal in the file is one FLAC channel.
 
 ---
 
-## Multiplexed Signals
+## Signals in One File
 
-When multiple signals are stored in the same file (multiplexed format), samples are interleaved:
+When several signals share a file, their samples are interleaved frame by frame. For each frame, the file holds the samples of each signal in order, with as many consecutive samples of a signal as its samples per frame. For two signals with one sample per frame:
 
 ```
-sample 1 of signal 0
-sample 1 of signal 1
-sample 2 of signal 0
-sample 2 of signal 1
+frame 0, signal 0
+frame 0, signal 1
+frame 1, signal 0
+frame 1, signal 1
 ...
 ```
 
-This multiplexing order ensures synchronized playback and analysis.
+If signal 1 had two samples per frame, each frame would hold one sample of signal 0 followed by two of signal 1. See [Layout](https://github.com/wfdb/wfdb-spec/blob/main/spec/encodings/signal-files.md#layout).
+
+---
+
+## Missing Samples
+
+Each format reserves its most negative value to mark a missing (invalid) sample: for example, −32768 in format 16, and −2048 in format 212. Software treats these values as missing, not as sample values. Format 8 cannot store missing samples. See [Invalid Samples](https://github.com/wfdb/wfdb-spec/blob/main/spec/encodings/signal-files.md#invalid-samples).
 
 ---
 
 ## Important Notes
 
-- **Byte Order:**  
-  - Formats 16, 24, 32 store data **little-endian** (least significant byte first).
-  - Format 61 stores data **big-endian** (most significant byte first).
-
 - **Scaling:**  
-  The raw integer values are scaled to physical units (e.g., millivolts) using the gain and baseline values provided in the header file.
+  Sample values are converted to physical units (e.g., millivolts) as (value − baseline) / gain, using the baseline and ADC gain in the header file.
 
-- **Compression:**  
-  FLAC-compressed formats (508, 516, 524) require specialized handling.  
-  They impose limits on the number of signals (maximum 8) and require synchronized sampling rates.
+- **FLAC formats:**  
+  A FLAC signal file holds at most 8 signals, and all of its signals must have the same samples per frame.
 
 ---
 
@@ -78,6 +78,6 @@ This multiplexing order ensures synchronized playback and analysis.
 
 To correctly interpret a WFDB signal file:
 
-- Read the corresponding **header file** to determine the format.
-- Parse the signal data according to the specified encoding.
-- Apply scaling factors to convert sample values to physical units.
+- Read the record's **header file** to find each signal's file and format.
+- Decode the samples according to the format, treating the reserved values as missing.
+- Convert the sample values to physical units using the gain and baseline.

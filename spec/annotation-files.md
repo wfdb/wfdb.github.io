@@ -7,67 +7,42 @@ nav_order: 4
 
 # WFDB Annotation Files
 
-Annotation files contain **time-stamped event markers** aligned to the signal data.  These files provide critical context, such as heartbeat labels, arrhythmias, rhythm changes, and comments.
+Annotation files contain **labels attached to points in time** in a record, such as heartbeat labels, rhythm changes, and comments. A record can have any number of annotation files, each written by one **annotator** (a person or a program), and named `<record name>.<annotator>`, such as `100.atr`.
 
-WFDB supports two annotation file formats:
+Annotation files are not part of the record: they can be added or removed without changing its header or signal files.
 
-- **MIT format** (compact, preferred)
-- **AHA format** (legacy, mainly for interoperability)
-
----
-
-## MIT Annotation Format
-
-The MIT format is the **standard** for WFDB annotations.  It is binary, compact (averaging slightly over two bytes per annotation), and extensible.
-
-Each annotation in the MIT format consists of:
-
-- A **time difference** (`I`) from the previous annotation, measured in sample intervals.
-- An **annotation type code** (`A`), describing the event.
-
-The first byte of each annotation pair is the **least significant byte**.  The six most significant bits across the pair encode the annotation type, and the remaining ten bits encode the time difference.
+The formal definitions are [Annotations](https://github.com/wfdb/wfdb-spec/blob/main/spec/model/annotations.md) and [Annotation Files](https://github.com/wfdb/wfdb-spec/blob/main/spec/encodings/annotation-files.md) in the WFDB specification.
 
 ---
 
-### Special Cases in MIT Format
+## Annotation Fields
 
-If the annotation type (`A`) has a special value, the annotation may also contain:
+Each annotation has a **time** (in samples from the start of the record) and a **type**, such as `N` for a normal beat. It can also have a **subtype**, a **channel**, a **number**, and **auxiliary information**: text such as a rhythm label.
+
+---
+
+## How Annotations Are Stored
+
+The annotation file format is binary and compact, averaging slightly over two bytes per annotation. It is a sequence of 16-bit little-endian words. In each word, the six most significant bits are a code (`A`), and the other ten bits are a number (`I`):
+
+- For an annotation, `A` is its type (1 to 49), and `I` is the time since the previous annotation, in samples.
+- Some codes have special meanings:
 
 | Code | Meaning | Notes |
 |:-----|:--------|:------|
-| `SKIP (59)` | Large skip | A 4-byte absolute time follows. |
-| `NUM (60)` | Set `num` field | Applies to current and following annotations. |
-| `SUB (61)` | Set `subtyp` field | Applies to current annotation only. |
-| `CHN (62)` | Set `chan` field | Applies to current and following annotations. |
-| `AUX (63)` | Auxiliary data | I bytes of extra text follow (e.g., rhythm labels). |
+| `SKIP (59)` | Long time difference | Comes before an annotation word. A signed 32-bit time difference follows, for gaps over 1023 samples or going back in time. |
+| `NUM (60)` | Number | Follows an annotation word. Sets its number, which otherwise stays that of the previous annotation. |
+| `SUB (61)` | Subtype | Follows an annotation word. Sets its subtype, which is otherwise 0. |
+| `CHN (62)` | Channel | Follows an annotation word. Sets its channel, which otherwise stays that of the previous annotation. |
+| `AUX (63)` | Auxiliary information | Follows an annotation word. `I` bytes of text follow. |
 | `A = 0, I = 0` | End of file | No more annotations. |
 
-Auxiliary fields such as `subtyp`, `chan`, `num`, and `aux` provide additional metadata for selected annotations.
+An annotation file can also start with **definitions**: its time resolution, and custom annotation types with their mnemonics and descriptions.
 
 ---
 
-## AHA Annotation Format
+## Other Annotation Formats
 
-The AHA format is a **fixed-length** (16 bytes per annotation) legacy format.
+The format above is the WFDB annotation file format. It has sometimes been called "MIT format", a term that should no longer be used.
 
-- Originally designed for 9-track tape transfer.
-- Used mainly for interoperability, **not recommended** for modern datasets.
-
-Each 16-byte AHA annotation includes:
-
-- An **ASCII annotation code** (AHA-specific).
-- A **timestamp** (in sample intervals or milliseconds).
-- Optional fields for rhythm descriptions or comments.
-
-WFDB software can automatically distinguish between MIT and AHA formats when reading annotation files.
-
----
-
-## Summary
-
-| Format | Use Case |
-|:-------|:---------|
-| MIT format | Default for WFDB records; compact, extensible. |
-| AHA format | Legacy support; rarely used except for archival data. |
-
-Annotations are essential for interpreting WFDB signals, supporting applications like heartbeat detection, arrhythmia analysis, and rhythm classification.
+WFDB C can also read and write annotations in the legacy AHA format, which uses fixed 16-byte records. The AHA format is not part of the WFDB specification.

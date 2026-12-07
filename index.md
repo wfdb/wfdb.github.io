@@ -27,11 +27,14 @@ Originally developed at MIT by **George B. Moody** in 1989, WFDB continues to ev
 
 ## Key Resources
 
-- [WFDB Format Specification](spec/file-structure)  
-  Learn how WFDB records are organized across header, signal, and annotation files.
+- [WFDB Specification](https://github.com/wfdb/wfdb-spec/blob/main/spec/README.md)  
+  The formal definition of the WFDB format: what a record contains, and how its header, signal and annotation files are written. It is the reference for all WFDB software.
+
+- [Introduction to the WFDB Format](spec/file-structure)  
+  Learn how WFDB records are organized across header, signal, and annotation files, with examples.
 
 - [WFDB Software](software/)  
-  Explore the official C, Python, and MATLAB implementations for working with WFDB data.
+  Explore WFDB C, WFDB Python and the WFDB Toolbox for MATLAB, and see how each reads the specification's test records.
 
 - [WFDB Working Group](working-group)  
   Meet the contributors who help maintain and improve the WFDB standards.
@@ -39,8 +42,8 @@ Originally developed at MIT by **George B. Moody** in 1989, WFDB continues to ev
 - [Glossary](glossary)  
   Quick reference for key WFDB terms and concepts.
 
-This site is intended to serve as a quick reference when working with WFDB-formatted data.  
-For full technical specifications, please refer to the [WFDB Programmer's Guide](https://physionet.org/physiotools/wpg/) and [WFDB Applications Guide](https://physionet.org/physiotools/wag/).
+This site is intended to serve as a quick reference when working with WFDB-formatted data.
+The full technical definition of the format is the [WFDB specification](https://github.com/wfdb/wfdb-spec/blob/main/spec/README.md), which replaces the descriptions of the format in the [WFDB Programmer's Guide](https://physionet.org/physiotools/wpg/) and [WFDB Applications Guide](https://physionet.org/physiotools/wag/).
 
 ---
 
@@ -48,7 +51,7 @@ For full technical specifications, please refer to the [WFDB Programmer's Guide]
 
 The WFDB project is maintained by volunteers and collaborators. We welcome contributions, feedback, and suggestions for improving the specification and tools.
 
-If you would like to get involved, please [contact us](https://physionet.org/about/#contact_us) or [open an issue on GitHub](https://github.com/wfdb/wfdb.github.io/issues).
+If you would like to get involved, please [contact us](https://physionet.org/about/#contact_us), [open an issue on GitHub](https://github.com/wfdb/wfdb.github.io/issues), or join the [discussions on the specification](https://github.com/wfdb/wfdb-spec/discussions).
 
 ---
 
