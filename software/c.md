@@ -5,9 +5,9 @@ parent: WFDB Software
 nav_order: 2
 ---
 
-# WFDB C Software Package
+# WFDB C
 
-The **WFDB Software Package in C** is the original, highly portable implementation of the WFDB standards for reading, writing, and analyzing physiological waveform data.
+**WFDB C** (formerly called the WFDB Software Package) is the original, highly portable implementation of the WFDB standards for reading, writing, and analyzing physiological waveform data.
 
 It was initially developed by **George B. Moody** in the late 1980s at MIT and continues to be actively maintained.
 
@@ -40,8 +40,8 @@ Or, to compile from source:
 ### Build from Source
 
 ```bash
-git clone https://github.com/MIT-LCP/wfdb-app-toolbox.git
-cd wfdb-app-toolbox
+git clone https://github.com/bemoody/wfdb.git
+cd wfdb
 ./configure
 make
 sudo make install
@@ -75,10 +75,10 @@ This command downloads and prints samples from record `100` of the MIT-BIH Arrhy
 Or you can compile a C program that uses the WFDB library:
 
 ```c
+#include <stdio.h>
 #include <wfdb/wfdb.h>
 
 int main(void) {
-    WFDB_Sample v;
     WFDB_Anninfo ai;
     WFDB_Annotation annot;
     ai.name = "atr";
@@ -108,7 +108,7 @@ int main(void) {
 
 ## Citing
 
-If you use the WFDB Software Package in your research, please cite:
+If you use WFDB C in your research, please cite:
 
 {: .citation }
 > Moody, G., Pollard, T., & Moody, B. (2022). WFDB Software Package (version 10.7.0). PhysioNet. [https://doi.org/10.13026/gjvw-1m31](https://doi.org/10.13026/gjvw-1m31)

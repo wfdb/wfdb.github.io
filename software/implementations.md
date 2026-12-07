@@ -8,24 +8,18 @@ nav_order: 1
 # Overview of the WFDB Software Implementations
 
 {: .important }
-> The are several WFDB software implementations. They include:
+> There are several WFDB software implementations. They include:
 
-| Implementation | | Description |
+| Implementation | Description |
 |:--------------|:------------|
-| **WFDB C Library** | The core implementation of WFDB, optimized for speed and memory efficiency. Ideal for performance-sensitive tasks. |
-| **WFDB-Python** | A Python interface for reading, writing, and processing WFDB data. It integrates with other Python tools, offering flexibility for research and analysis. |
-| **WFDB MATLAB** | Designed for MATLAB users, providing functionality for signal processing and data analysis within the MATLAB environment. |
+| **[WFDB C](c)** | The original implementation: a C library and more than 70 command-line tools for reading, writing, processing and analyzing WFDB records. |
+| **[WFDB Python](python)** | A Python library for reading, writing, processing and plotting WFDB records, which works with NumPy and the rest of the Python ecosystem. |
+| **[WFDB Toolbox for MATLAB](matlab)** | MATLAB and Octave functions that wrap WFDB C. No longer actively maintained. |
 
 ---
 
-# Key Differences
+# Specification Support
 
-Below is an overview of how the different WFDB software implementations compare:
+The [WFDB specification](https://github.com/wfdb/wfdb-spec) includes test records: small WFDB records, each with the values that a reader should produce from it. Implementations are tested against them, and [IMPLEMENTATIONS.md](https://github.com/wfdb/wfdb-spec/blob/main/IMPLEMENTATIONS.md) shows, feature by feature, which parts of the specification each one reads as specified. It is updated every week from the latest release of each implementation.
 
-| Feature/Functionality                | WFDB-Python | WFDB C Library | WFDB MATLAB |
-|--------------------------------------|-------------|----------------|-------------|
-| **File Reading**                     | Yes         | Yes            | Yes         |
-| **File Writing**                     | Yes         | Yes            | Yes         |
-| **Signal Processing**                | Limited     | Full           | Limited     |
-| **Data Annotation Support**          | Yes         | Yes            | Yes         |
-| **Operating System Compatibility**   | Cross-Platform | Unix-based   | Cross-Platform |
+To add another implementation to the report, see [Adapters](https://github.com/wfdb/wfdb-spec/blob/main/tests/adapters/README.md).

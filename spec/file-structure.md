@@ -10,6 +10,8 @@ nav_order: 1
 {: .important }
 > A WFDB (Waveform Database) record typically consists of **multiple related files** that together define a physiologic signal recording and its annotations.
 
+The formal definition is [Records](https://github.com/wfdb/wfdb-spec/blob/main/spec/model/records.md) in the WFDB specification.
+
 The key file types are:
 
 | File Type | Typical Extension | Description |
@@ -26,7 +28,7 @@ The key file types are:
 - The **signal files** store the waveform data, often in a binary-encoded format. Each signal may have its own file, or multiple signals may share a file.
 - **Annotation files** are optional and provide time-stamped events, such as heartbeat labels, rhythm changes, or clinical comments.
 
-These files **share a common record name**, and are usually kept together in the same directory.
+The files are kept together in the same directory. The header file is named after the record (`<record name>.hea`), and annotation files are associated with the record by name (`<record name>.<annotator>`). Signal files are usually named after the record too, but the header file can give them any name.
 
 For example, for a record named `100`, the typical files might be:
 
@@ -40,9 +42,12 @@ For example, for a record named `100`, the typical files might be:
 
 ## Multi-Segment Records
 
-Some WFDB records are **multi-segment**. In this case, the main header file references a sequence of segments, each with its own associated files.  
+Some WFDB records are **multi-segment**. The main header file lists a sequence of segments, each of which is an ordinary single-segment record with its own header and signal files. Software reads the segments one after the other, as continuous signals.
 
-Multi-segment records allow for efficient storage of long recordings and variable signal structures.
+- In a **fixed layout**, every segment has the same signals.
+- In a **variable layout**, segments can have different signals, in different orders, with different gains. The first segment, the **layout segment**, has a length of 0 and lists all the signals of the record. Segments with no record (`~`), called **null segments**, mark gaps.
+
+Multi-segment records allow long recordings to be split into several files, and signals to change during a recording. See [Multi-segment Records](https://github.com/wfdb/wfdb-spec/blob/main/spec/model/multi-segment-records.md).
 
 ---
 

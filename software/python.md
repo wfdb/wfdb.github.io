@@ -5,32 +5,24 @@ parent: WFDB Software
 nav_order: 4
 ---
 
-# WFDB Python Package
+# WFDB Python
 
-The **WFDB Python package** is a native Python library for reading, writing, processing, and visualizing physiologic signal and annotation data. It adheres to the WFDB format specification and is designed to be user-friendly for researchers and developers working with biomedical waveform data.
+**WFDB Python** is a Python library for reading, writing, processing, and visualizing physiologic signal and annotation data in the WFDB format. Its continuous integration reads the [WFDB specification](https://github.com/wfdb/wfdb-spec)'s test records on every change, so it stays consistent with the specification.
 
 ---
 
 ## Installation
 
-You can install the latest stable release from PyPI:
+WFDB Python requires Python 3.11 or newer. Install the latest release from PyPI:
 
 ```bash
 pip install wfdb
 ```
 
-For the development version or to contribute:
+or, with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-git clone https://github.com/MIT-LCP/wfdb-python.git
-cd wfdb-python
-pip install .
-```
-
-To install with development dependencies:
-
-```bash
-pip install ".[dev]"
+uv add wfdb
 ```
 
 ---
@@ -49,28 +41,35 @@ Contributions are welcome! Please refer to the [DEVELOPING.md](https://github.co
 ```python
 import wfdb
 
-# Download and read a WFDB record from PhysioNet
-record = wfdb.rdrecord('100', pn_dir='mitdb')
+# Read ten seconds of record 100 of the MIT-BIH Arrhythmia Database from PhysioNet
+record = wfdb.read_record("physionet://mitdb/1.0.0/100", layout="uniform", stop=3600)
+print(record.signals.values.shape)  # (3600, 2): frames x channels
 
-# Plot the signal
-wfdb.plot_wfdb(record=record, title='Record 100 from MIT-BIH Arrhythmia Database')
+# Read its beat annotations, and plot both
+annotations = wfdb.read_annotations("physionet://mitdb/1.0.0/100.atr", stop=3600)
+record.plot(annotation=annotations, plot_sym=True, title="MIT-BIH record 100")
 ```
 
-This example reads record `100` from the MIT-BIH Arrhythmia Database hosted on PhysioNet and plots the signal.
+This reads the first ten seconds of record `100` and its reference beat annotations directly from PhysioNet, and plots them. For local files, pass a path such as `"path/to/100"` instead.
+
+`read_record` returns physical values by default; pass `kind="digital"` for the stored integers, with missing samples masked. `record.select(...)` and the other editing methods return a new, validated record, which `wfdb.write_record` writes.
 
 ---
 
 ## Features
 
-- Read and write WFDB signal (`.dat`) and header (`.hea`) files
-- Read and write annotation files (`.atr`, `.ann`, etc.)
-- Support for reading records directly from PhysioNet
-- Signal visualization with customizable plots
-- Integration with NumPy and Pandas for data analysis
-- Support for various signal formats and compression methods
+- Read and write header, signal, and annotation files, in every signal format of the specification, including the FLAC formats.
+- Read multi-segment records as continuous signals, or keep their segments and gaps, and write them.
+- Read records directly from PhysioNet and cloud storage, fetching only the parts that are needed.
+- Read and write records as single-file `.wfdb` archives.
+- Check records with the `wfdb check` command before sharing them.
+- Plot signals and annotations.
+- Signal processing tools, such as QRS detection and resampling.
+
+The functions of earlier versions, such as `rdrecord`, `rdann` and `wrsamp`, are still available.
 
 ---
 
 ## Citing
 
-If you use the WFDB Python package in your research, please cite the software publication available on [PhysioNet](https://physionet.org/content/wfdb-python/).
+If you use WFDB Python in your research, please cite the software publication available on [PhysioNet](https://physionet.org/content/wfdb-python/).
