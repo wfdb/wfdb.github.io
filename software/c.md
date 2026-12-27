@@ -104,6 +104,8 @@ int main(void) {
 - ANSI/ISO C compliance for cross-platform portability
 - C, C++, and Fortran compatibility
 
+WFDB C 10.7 does not read the JSON header files and record archives that version 2.0.0 of the WFDB specification added.
+
 ---
 
 ## Citing

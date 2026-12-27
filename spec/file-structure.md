@@ -16,7 +16,7 @@ The key file types are:
 
 | File Type | Typical Extension | Description |
 |:----------|:------------------|:------------|
-| Header file | `.hea` | Describes the overall recording and each signal’s properties. |
+| Header file | `.hea` | Describes the overall recording and each signal’s properties, as text or as JSON. |
 | Signal file | `.dat`, `.bin`, `.16`, etc. | Contains the actual waveform sample data. |
 | Annotation file (optional) | `.atr`, `.ann`, etc. | Contains event markers, labels, or comments aligned to the signal timeline. |
 
@@ -40,6 +40,18 @@ For example, for a record named `100`, the typical files might be:
 
 ---
 
+## Record Archives
+
+A record can also be kept in a single file, a **record archive**: a ZIP file named `<record name>.wfdb` that holds the record's header file, its signal files and, optionally, its annotation files. For record `100`, `100.wfdb` would contain `100.hea`, `100.dat` and `100.atr`.
+
+- The files inside are the same as when the record is kept in a directory, all at the top level of the archive.
+- The files are stored uncompressed, so software can read part of a signal file, such as a few seconds of a long recording, without reading the rest of the archive. This also works over HTTP, for an archive on a web server that supports range requests.
+- An archive holds one record. For a multi-segment record, it also holds the header and signal files of every segment.
+
+Record archives were added in version 2.0.0 of the specification, so older software, including WFDB C 10.7, does not read them. See [Record Archives](https://github.com/wfdb/wfdb-spec/blob/main/spec/encodings/record-archives.md).
+
+---
+
 ## Multi-Segment Records
 
 Some WFDB records are **multi-segment**. The main header file lists a sequence of segments, each of which is an ordinary single-segment record with its own header and signal files. Software reads the segments one after the other, as continuous signals.
@@ -57,6 +69,8 @@ To fully read or analyze a WFDB recording, you need:
 
 - The **header file** (`.hea`),
 - The associated **signal files** (e.g., `.dat`),
-- And optionally, any **annotation files** (e.g., `.atr`).
+- And optionally, any **annotation files** (e.g., `.atr`),
+
+either in one directory, or together in a record archive (`.wfdb`).
 
 Each file provides a piece of the complete information needed to reconstruct the signals and their clinical context.
