@@ -9,6 +9,8 @@ nav_order: 2
 
 Each WFDB record has a **header file** (`<record name>.hea`) that describes the record and its signals, and names the signal files that hold the samples. Header files are text, and are needed to interpret the signal files.
 
+A header file can be written in either of two encodings: the classic encoding described on this page, or [JSON](#json-header-files). Both describe the same fields.
+
 The formal definition is [Header Files](https://github.com/wfdb/wfdb-spec/blob/main/spec/encodings/header-files.md) in the WFDB specification.
 
 ---
@@ -138,6 +140,72 @@ record 100 from the [MIT-BIH database](https://www.physionet.org/content/mitdb)
 - Software may ignore other comment lines.
 
 See [Comment Lines](https://github.com/wfdb/wfdb-spec/blob/main/spec/encodings/header-files.md#comment-lines).
+
+---
+
+## JSON Header Files
+
+Since version 2.0.0, the specification also allows a header file to be written in JSON. A JSON header file has the same name, `<record name>.hea`, and starts with `{`, which is how software tells the two encodings apart. Every field is named, so JSON headers can be read and checked with standard tools, against the specification's [JSON Schema](https://github.com/wfdb/wfdb-spec/blob/main/spec/schemas/header-2.0.schema.json).
+
+Record 100 of the MIT-BIH Arrhythmia Database, with the header
+
+```text
+100 2 360 650000
+100.dat 212 200 11 1024 995 -22131 0 MLII
+100.dat 212 200 11 1024 1011 20052 0 V5
+# 69 M 1085 1629 x1
+# Aldomet, Inderal
+```
+
+has this JSON header:
+
+```json
+{
+  "wfdb_version": "2.0",
+  "record_name": "100",
+  "sampling_frequency": 360,
+  "number_of_frames": 650000,
+  "files": [
+    {
+      "name": "100.dat",
+      "format": 212,
+      "block_size": 0,
+      "signals": [
+        {
+          "name": "MLII",
+          "adc_gain": 200,
+          "baseline": 1024,
+          "units": "mV",
+          "adc_resolution": 11,
+          "adc_zero": 1024,
+          "initial_value": 995,
+          "checksum": -22131
+        },
+        {
+          "name": "V5",
+          "adc_gain": 200,
+          "baseline": 1024,
+          "units": "mV",
+          "adc_resolution": 11,
+          "adc_zero": 1024,
+          "initial_value": 1011,
+          "checksum": 20052
+        }
+      ]
+    }
+  ],
+  "comments": [
+    " 69 M 1085 1629 x1",
+    " Aldomet, Inderal"
+  ]
+}
+```
+
+- `wfdb_version` is the version of the specification that the header follows.
+- Signals are grouped by the signal file that holds them, in `files`.
+- A comment is all the text after the `#`, so here each starts with a space.
+
+Either encoding can be converted to the other without changing the record. Older software, including WFDB C 10.7 and WFDB Python 6, reads only the classic encoding. See [JSON Header Files](https://github.com/wfdb/wfdb-spec/blob/main/spec/encodings/header-files-json.md).
 
 ---
 

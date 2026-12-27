@@ -28,7 +28,7 @@ Originally developed at MIT by **George B. Moody** in 1989, WFDB continues to ev
 ## Key Resources
 
 - [WFDB Specification](https://github.com/wfdb/wfdb-spec/blob/main/spec/README.md)  
-  The formal definition of the WFDB format: what a record contains, and how its header, signal and annotation files are written. It is the reference for all WFDB software.
+  The formal definition of the WFDB format: what a record contains, and how its header, signal and annotation files are written. It is the reference for all WFDB software. The current version, [2.0.0](https://github.com/wfdb/wfdb-spec/releases/tag/v2.0.0), adds header files in JSON and single-file record archives. To cite it, use [10.5281/zenodo.25547459](https://doi.org/10.5281/zenodo.25547459), which always resolves to the latest version.
 
 - [Introduction to the WFDB Format](spec/file-structure)  
   Learn how WFDB records are organized across header, signal, and annotation files, with examples.

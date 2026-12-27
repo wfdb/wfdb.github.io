@@ -84,7 +84,10 @@ The samples of all signals over one sampling interval of the record. Most signal
 The ADC gain: the number of ADUs per physical unit, such as per millivolt or mmHg. A sample value is converted to physical units as (value − baseline) / gain.
 
 ### Header File
-A text file (`<record name>.hea`) that describes a WFDB record and its signals, and names its signal files.
+A text file (`<record name>.hea`) that describes a WFDB record and its signals, and names its signal files. It is written in the classic encoding or in JSON.
+
+### JSON Header File
+A header file written as a JSON object, with every field named, instead of in the classic encoding. Added in version 2.0.0 of the specification.
 
 ### Invalid Sample
 A missing sample. Each format reserves one value, its most negative, to mark invalid samples.
@@ -103,6 +106,9 @@ The reconstructed analog signal after scaling the digital samples by gain and ba
 
 ### Record
 A continuous recording from a single subject, described by one header file, with its samples in zero or more signal files. Annotation files are associated with a record by name, but are not part of it.
+
+### Record Archive
+A ZIP file (`<record name>.wfdb`) that holds all the files of one record, stored uncompressed, so that the record can be shared as one file. Added in version 2.0.0 of the specification.
 
 ### Record Line
 The first non-comment line of a header file, giving the record name, number of signals, sampling frequency and other properties of the whole record.
