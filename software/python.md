@@ -68,10 +68,11 @@ This reads the first ten seconds of record `100` and its reference beat annotati
 - Read and write header files in both encodings, classic and JSON (`header_encoding="json"`).
 - Read and write records as single-file `.wfdb` archives, with their annotations.
 - Read multi-segment records as continuous signals, or keep their segments and gaps, and write them.
+- Split timestamped samples from monitoring systems into segments (`split_segments`).
 - Read records directly from PhysioNet and cloud storage, fetching only the parts that are needed.
 - Check records with the `wfdb check` command before sharing them.
 - Plot signals and annotations.
-- Signal processing tools: QRS detection, P, QRS and T wave boundaries (`delineate`), beat averaging, signal quality summaries, heart rate and resampling.
+- Signal processing tools: QRS detection, arterial blood pressure pulse onsets (`wabp_detect`), P, QRS and T wave boundaries (`delineate`), the delay between the beats of two signals (`signal_delay`), beat averaging, signal quality summaries, heart rate and resampling.
 
 The functions of earlier versions, such as `rdrecord`, `rdann` and `wrsamp`, are still available.
 
